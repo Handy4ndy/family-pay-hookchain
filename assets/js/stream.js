@@ -1,4 +1,4 @@
-import { Client } from 'https://esm.sh/xahau@4.1.1';
+import { Client } from './xahau.js';
 import { dropsToXah, explorerUrl, floorPct, shortAddr } from './config.js';
 import { celebrate, lightEdge, setNode } from './flow.js';
 
@@ -74,7 +74,6 @@ export class FlowWatcher {
     this._handler = (ev) => this._onTx(ev);
     this.client.on('transaction', this._handler);
 
-    // Soft timeout messaging
     this._timeout = setTimeout(() => {
       if (!this.active) return;
       const left = Object.entries(seen)

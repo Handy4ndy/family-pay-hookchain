@@ -21,9 +21,11 @@ let cfg = null;
 let wallet = null;
 let watcher = null;
 let amountXah = 5;
+let ready = false;
 
 function setStatus(msg, kind = '') {
   const el = $('status');
+  if (!el) return;
   el.textContent = msg || '';
   el.className = `status ${kind}`.trim();
 }
@@ -56,19 +58,28 @@ function updatePreview() {
   const kid = floorPct(wife, 20);
   const wifeKeep = wife - kid - kid;
 
-  $('prev-tax').textContent = `${dropsToXah(tax)} XAH`;
-  $('prev-wife').textContent = `${dropsToXah(wife)} XAH`;
-  $('prev-keep').textContent = `${dropsToXah(keep)} XAH`;
-  $('prev-kids').textContent = `${dropsToXah(kid)} + ${dropsToXah(kid)} XAH`;
-  $('prev-wife-keep').textContent = `${dropsToXah(wifeKeep)} XAH`;
+  $('prev-tax').textContent = `${dropsToXah(tax)}`;
+  $('prev-wife').textContent = `${dropsToXah(wife)}`;
+  $('prev-keep').textContent = `${dropsToXah(keep)}`;
+  $('prev-kids').textContent = `${dropsToXah(kid)} each`;
+  $('prev-wife-keep').textContent = `${dropsToXah(wifeKeep)}`;
 
   const dust = tax === 0n || wife === 0n || kid === 0n;
   $('dust-hint').classList.toggle('hidden', !dust);
 }
 
 function syncWalletUi() {
+  if (!wallet) {
+    $('addr').textContent = 'No visitor wallet yet';
+    $('balance').textContent = '-';
+    $('btn-fund').textContent = '1. Get wallet + fund';
+    $('btn-pay').disabled = true;
+    return;
+  }
   $('addr').textContent = wallet.classicAddress;
   $('seed').textContent = currentSeed();
+  $('btn-fund').textContent = 'Top up faucet';
+  $('btn-pay').disabled = !ready;
 }
 
 async function refreshBalance() {
@@ -91,8 +102,15 @@ function setAmount(xah) {
 }
 
 async function init() {
-  cfg = await loadConfig();
-  const ready = Boolean(cfg.ready && cfg.accounts?.husband?.address);
+  try {
+    cfg = await loadConfig();
+  } catch (e) {
+    setStatus(`Config load failed: ${e.message}`, 'err');
+    $('net-badge').textContent = 'Config error';
+    throw e;
+  }
+
+  ready = Boolean(cfg.ready && cfg.accounts?.husband?.address);
   $('not-ready').classList.toggle('hidden', ready);
   $('play-controls').classList.toggle('hidden', !ready);
 
@@ -102,11 +120,7 @@ async function init() {
   }
 
   wallet = loadWalletIfAny();
-  if (wallet) syncWalletUi();
-  else {
-    $('addr').textContent = 'Tap Fund faucet to mint a testnet wallet';
-    $('balance').textContent = '-';
-  }
+  syncWalletUi();
   resetFlow();
   setAmount(5);
 
@@ -118,25 +132,31 @@ async function init() {
 
   try {
     await watcher.connect();
-    $('net-badge').textContent = `Network ${cfg.networkId}`;
+    $('net-badge').textContent = `Live testnet ${cfg.networkId}`;
     $('net-badge').classList.add('live');
+    setStatus(
+      wallet
+        ? 'Connected to xahau-test.net. Ready to pay.'
+        : 'Connected to xahau-test.net. Tap Get wallet + fund to start.',
+      'ok'
+    );
     if (wallet) await refreshBalance();
   } catch (e) {
+    $('net-badge').textContent = 'Offline';
     setStatus(`Could not connect to ${cfg.wss}: ${e.message}`, 'err');
   }
 
   $('btn-new').addEventListener('click', async () => {
     clearWallet();
     wallet = null;
-    $('addr').textContent = 'Tap Fund faucet to mint a testnet wallet';
-    $('balance').textContent = '-';
     $('seed-wrap').classList.add('hidden');
-    setStatus('Cleared. Fund faucet will mint a fresh wallet.', 'ok');
+    syncWalletUi();
+    setStatus('Wallet cleared. Tap Get wallet + fund for a fresh faucet account.', 'ok');
   });
 
   $('btn-seed').addEventListener('click', () => {
     if (!wallet) {
-      setStatus('Fund a wallet first.', 'warn');
+      setStatus('Get a wallet first.', 'warn');
       return;
     }
     $('seed-wrap').classList.toggle('hidden');
@@ -144,28 +164,29 @@ async function init() {
   });
 
   $('btn-fund').addEventListener('click', async () => {
-    setStatus('Asking testnet faucet...', 'warn');
+    setStatus('Talking to testnet faucet...', 'warn');
     $('btn-fund').disabled = true;
     try {
       if (!wallet) {
         const created = await faucetCreate(cfg.faucet);
         wallet = saveWalletSecret(created.secret, created.classicAddress);
         syncWalletUi();
-        setStatus('New faucet wallet minted. Refreshing balance...', 'ok');
+        setStatus('Visitor wallet created and funded. Waiting for balance...', 'ok');
       } else {
         await fundAddress(cfg.faucet, wallet.classicAddress);
-        setStatus('Top-up sent. Waiting a moment for balance...', 'ok');
+        setStatus('Top-up sent. Waiting for balance...', 'ok');
       }
       for (const ms of [1500, 3000, 6000, 10000]) {
         setTimeout(refreshBalance, ms);
       }
     } catch (e) {
       setStatus(
-        `Faucet failed (${e.message}). Rate limit or CORS can bite from Pages. Wait and retry.`,
+        `Faucet failed (${e.message}). Wait for the cooldown then retry.`,
         'err'
       );
     } finally {
       $('btn-fund').disabled = false;
+      syncWalletUi();
     }
   });
 
@@ -185,7 +206,7 @@ async function init() {
   $('btn-pay').addEventListener('click', async () => {
     if (!ready) return;
     if (!wallet) {
-      setStatus('Fund a faucet wallet first.', 'warn');
+      setStatus('Get a wallet first (step 1).', 'warn');
       return;
     }
     const drops = xahToDrops(amountXah);
@@ -194,7 +215,7 @@ async function init() {
       return;
     }
     if (floorPct(drops, 20) === 0n) {
-      setStatus('Amount is dust for this demo (20% floors to 0). Try at least 0.000005 XAH, ideally 1+ XAH.', 'warn');
+      setStatus('Amount is dust for this demo. Try 1 XAH or more.', 'warn');
       return;
     }
 
@@ -204,6 +225,7 @@ async function init() {
     $('btn-pay').disabled = true;
 
     try {
+      if (!watcher.client?.isConnected()) await watcher.connect();
       await watcher.watchPayment({
         visitor: wallet.classicAddress,
         amountDrops: drops,
@@ -231,11 +253,18 @@ async function init() {
       setStatus(`Pay failed: ${e.message}`, 'err');
     } finally {
       $('btn-pay').disabled = false;
+      syncWalletUi();
     }
   });
 }
 
 init().catch((e) => {
   console.error(e);
-  setStatus(e.message, 'err');
+  const el = document.getElementById('status');
+  if (el) {
+    el.textContent = e.message || String(e);
+    el.className = 'status err';
+  }
+  const badge = document.getElementById('net-badge');
+  if (badge) badge.textContent = 'Boot failed';
 });

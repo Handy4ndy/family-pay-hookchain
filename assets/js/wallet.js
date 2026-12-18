@@ -1,6 +1,7 @@
-import { Wallet } from 'https://esm.sh/xahau@4.1.1';
+import { Wallet } from './xahau.js';
 
 const KEY = 'fph_visitor_seed';
+const KEY_ADDR = 'fph_visitor_addr';
 
 export function walletFromSecret(secret, classicAddress) {
   for (const algo of ['ecdsa-secp256k1', 'ed25519', undefined]) {
@@ -18,11 +19,11 @@ export function loadWalletIfAny() {
   const seed = sessionStorage.getItem(KEY);
   if (!seed) return null;
   try {
-    const addr = sessionStorage.getItem(KEY + '_addr') || undefined;
+    const addr = sessionStorage.getItem(KEY_ADDR) || undefined;
     return walletFromSecret(seed, addr);
   } catch {
     sessionStorage.removeItem(KEY);
-    sessionStorage.removeItem(KEY + '_addr');
+    sessionStorage.removeItem(KEY_ADDR);
     return null;
   }
 }
@@ -30,12 +31,13 @@ export function loadWalletIfAny() {
 export function saveWalletSecret(secret, classicAddress) {
   const w = walletFromSecret(secret, classicAddress);
   sessionStorage.setItem(KEY, secret);
-  if (classicAddress) sessionStorage.setItem(KEY + '_addr', classicAddress);
+  if (classicAddress) sessionStorage.setItem(KEY_ADDR, classicAddress);
   return w;
 }
 
 export function clearWallet() {
   sessionStorage.removeItem(KEY);
+  sessionStorage.removeItem(KEY_ADDR);
 }
 
 export function currentSeed() {
