@@ -442,31 +442,18 @@ input:focus {
   line-height: 1.2;
 }
 
-.node .hint {
-  display: none;
-  margin: 0.15rem 0 0;
-  font-size: clamp(0.62rem, 0.4vw + 0.52rem, 0.74rem);
-  color: var(--muted);
-  line-height: 1.25;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .node .amt {
-  margin-top: 0.25rem;
+  margin-top: 0.3rem;
   font-weight: 700;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
-  font-size: clamp(0.88rem, 0.85vw + 0.55rem, 1.1rem);
+  font-size: clamp(0.92rem, 0.9vw + 0.55rem, 1.15rem);
   line-height: 1.15;
 }
 
-/* Roomier screens: show short node blurbs */
-@media (min-width: 860px) and (min-height: 700px) {
-  .node .hint {
-    display: block;
-  }
+.node.pending .amt {
+  color: var(--muted);
+  font-weight: 600;
 }
 
 .node.pending {

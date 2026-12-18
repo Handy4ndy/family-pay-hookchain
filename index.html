@@ -8,7 +8,7 @@
       name="description"
       content="Experimental Xahau Hooks demo. Pay an invoice and watch tax, partner, and kids savings split live on testnet."
     />
-    <link rel="stylesheet" href="./assets/css/theme.css?v=22" />
+    <link rel="stylesheet" href="./assets/css/theme.css?v=23" />
   </head>
   <body>
     <div class="ribbon" role="status">
@@ -86,13 +86,11 @@
             <div class="flow-grid stage">
               <article class="node pending" id="node-you">
                 <h3>You</h3>
-                <p class="hint">Visitor pays the invoice</p>
                 <div class="amt">-</div>
               </article>
               <div class="edge-hint" id="edge-you-husband"><i></i></div>
               <article class="node pending" id="node-husband">
                 <h3>Husband</h3>
-                <p class="hint">HusbandSplit tax + partner</p>
                 <div class="amt">-</div>
               </article>
             </div>
@@ -100,35 +98,29 @@
             <div class="flow-grid three">
               <article class="node pending" id="node-tax">
                 <h3>Tax 20%</h3>
-                <p class="hint">Accountant receive</p>
                 <div class="amt">-</div>
               </article>
               <article class="node pending" id="node-wife">
                 <h3>Wife 60%</h3>
-                <p class="hint">Only from Husband</p>
                 <div class="amt">-</div>
               </article>
               <article class="node pending" id="node-keep">
                 <h3>Keep 20%</h3>
-                <p class="hint">Stays with Husband</p>
                 <div class="amt">-</div>
               </article>
             </div>
             <div class="edge-hint wide" id="edge-wife-kids"><i></i></div>
             <div class="flow-grid three">
               <article class="node pending" id="node-child1">
-                <h3>Child 1</h3>
-                <p class="hint">20% of wife + AutoClaim</p>
+                <h3>Child 1 (20%)</h3>
                 <div class="amt">-</div>
               </article>
               <article class="node pending" id="node-child2">
-                <h3>Child 2</h3>
-                <p class="hint">20% of wife + AutoClaim</p>
+                <h3>Child 2 (20%)</h3>
                 <div class="amt">-</div>
               </article>
               <article class="node pending" id="node-wifeKeep">
-                <h3>Wife keep</h3>
-                <p class="hint">60% of her receipt</p>
+                <h3>Wife keep (60%)</h3>
                 <div class="amt">-</div>
               </article>
             </div>
