@@ -99,7 +99,8 @@ a {
   margin: 0 auto;
   height: calc(100dvh - clamp(2rem, 5vh, 3rem));
   display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+  /* layout eats leftover height; results + footer stay content-sized */
+  grid-template-rows: auto auto minmax(0, 1fr) max-content max-content;
   gap: var(--space-2);
   padding: var(--space-2) 0 var(--space-1);
 }
@@ -515,21 +516,35 @@ input:focus {
 }
 
 .results-panel {
-  /* Do not inherit .panel { height: 100% } or it fills the viewport */
-  height: auto !important;
-  max-height: none;
-  min-height: 0;
-  flex: 0 0 auto;
-  align-self: stretch;
-  padding: 0.35rem var(--space-3);
+  /* Never inherit .panel { height: 100% } / flex stretch into the viewport */
+  display: block !important;
+  height: fit-content !important;
+  max-height: none !important;
+  min-height: 0 !important;
+  flex: none !important;
+  align-self: start !important;
+  width: 100%;
+  padding: 0.35rem var(--space-3) !important;
   gap: 0;
   border: 1px solid var(--edge);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
 }
 
 .results-panel.is-collapsed {
-  padding-top: 0.3rem;
-  padding-bottom: 0.3rem;
+  height: fit-content !important;
+  max-height: 2.75rem !important;
+  padding-top: 0.3rem !important;
+  padding-bottom: 0.3rem !important;
+}
+
+.results-panel.is-collapsed .results-body {
+  display: none !important;
+  height: 0 !important;
+  flex: none !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 
 .results-toggle {
@@ -586,19 +601,13 @@ input:focus {
   margin-top: 0.25rem;
 }
 
-.ticker.compact,
 .results-body {
   margin: 0;
   border: 0;
-  padding: 0;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-}
-
-.results-body {
   padding-top: var(--space-1);
+  min-height: 0;
+  display: block;
+  flex: none;
 }
 
 .results-body[hidden] {
