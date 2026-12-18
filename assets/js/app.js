@@ -46,14 +46,18 @@ function syncResultsStatusLine() {
 }
 
 function setStatus(msg, kind = '') {
+  /* Payment / chain status lives on the Results bar only */
   const text = (msg || '').trim();
-  const el = $('status');
-  if (el) {
-    el.textContent = text;
-    el.className = `status ${kind}`.trim();
-  }
   if (text) lastStatus = text;
   syncResultsStatusLine();
+}
+
+function setFaucetStatus(msg, kind = '') {
+  const el = $('faucet-status');
+  if (!el) return;
+  const text = (msg || '').trim();
+  el.textContent = text;
+  el.className = `status faucet-status ${kind}`.trim();
 }
 
 function setResultsExpanded(open) {
@@ -119,6 +123,17 @@ function updatePreview() {
   $('prev-kids').textContent = `${dropsToXah(kid)}`;
   $('prev-wife-keep').textContent = `${dropsToXah(wifeKeep)}`;
 
+  const setNote = (id, text) => {
+    const el = $(id);
+    if (el) el.textContent = text;
+  };
+  setNote('note-tax', `${dropsToXah(tax)} XAH`);
+  setNote('note-wife', `${dropsToXah(wife)} XAH`);
+  setNote('note-keep', `${dropsToXah(keep)} XAH`);
+  setNote('note-wife-in', `${dropsToXah(wife)} XAH`);
+  setNote('note-kid', `${dropsToXah(kid)} XAH`);
+  setNote('note-wife-keep', `${dropsToXah(wifeKeep)} XAH`);
+
   const dust = tax === 0n || wife === 0n || kid === 0n;
   $('dust-hint').classList.toggle('hidden', !dust);
 }
@@ -142,12 +157,12 @@ function startFaucetCooldown(seconds) {
     if (left <= 0) {
       clearFaucetCooldown();
       syncWalletUi();
-      setStatus('Faucet cooldown finished. You can fund again.', 'ok');
+      setFaucetStatus('Faucet cooldown finished. You can fund again.', 'ok');
       return;
     }
     btn.disabled = true;
     btn.textContent = `Faucet wait ${left}s`;
-    setStatus(`Faucet rate limit. Try again in ${left}s.`, 'warn');
+    setFaucetStatus(`Faucet rate limit. Try again in ${left}s.`, 'warn');
   };
   tick();
   faucetCooldownTimer = setInterval(tick, 250);
@@ -197,6 +212,7 @@ async function init() {
   try {
     cfg = await loadConfig();
   } catch (e) {
+    setFaucetStatus(`Config load failed: ${e.message}`, 'err');
     setStatus(`Config load failed: ${e.message}`, 'err');
     $('net-badge').textContent = 'Config error';
     throw e;
@@ -239,10 +255,15 @@ async function init() {
         : 'Connected to xahau-test.net. Tap Get wallet + fund to start.',
       'ok'
     );
+    setFaucetStatus(
+      wallet ? 'Faucet wallet ready. Top up if you need more XAH.' : 'Tap Get wallet + fund to mint a testnet wallet.',
+      'ok'
+    );
     if (wallet) await refreshBalance();
   } catch (e) {
     $('net-badge').textContent = 'Offline';
     setStatus(`Could not connect to ${cfg.wss}: ${e.message}`, 'err');
+    setFaucetStatus(`Could not connect to ${cfg.wss}: ${e.message}`, 'err');
   }
 
   $('btn-new').addEventListener('click', async () => {
@@ -250,12 +271,12 @@ async function init() {
     wallet = null;
     $('seed-wrap').classList.add('hidden');
     syncWalletUi();
-    setStatus('Wallet cleared. Tap Get wallet + fund for a fresh faucet account.', 'ok');
+    setFaucetStatus('Wallet cleared. Tap Get wallet + fund for a fresh faucet account.', 'ok');
   });
 
   $('btn-seed').addEventListener('click', () => {
     if (!wallet) {
-      setStatus('Get a wallet first.', 'warn');
+      setFaucetStatus('Get a wallet first.', 'warn');
       return;
     }
     $('seed-wrap').classList.toggle('hidden');
@@ -264,17 +285,17 @@ async function init() {
 
   $('btn-fund').addEventListener('click', async () => {
     if (faucetCooldownUntil > Date.now()) return;
-    setStatus('Talking to testnet faucet...', 'warn');
+    setFaucetStatus('Talking to testnet faucet...', 'warn');
     $('btn-fund').disabled = true;
     try {
       if (!wallet) {
         const created = await faucetCreate(cfg.faucet);
         wallet = saveWalletSecret(created.secret, created.classicAddress);
         syncWalletUi();
-        setStatus('Visitor wallet created and funded. Waiting for balance...', 'ok');
+        setFaucetStatus('Visitor wallet created and funded. Waiting for balance...', 'ok');
       } else {
         await fundAddress(cfg.faucet, wallet.classicAddress);
-        setStatus('Top-up sent. Waiting for balance...', 'ok');
+        setFaucetStatus('Top-up sent. Waiting for balance...', 'ok');
       }
       for (const ms of [1500, 3000, 6000, 10000]) {
         setTimeout(refreshBalance, ms);
@@ -287,7 +308,7 @@ async function init() {
       if (wait) {
         startFaucetCooldown(wait);
       } else {
-        setStatus(`Faucet failed (${e.message}).`, 'err');
+        setFaucetStatus(`Faucet failed (${e.message}).`, 'err');
         syncWalletUi();
       }
       return;
@@ -315,16 +336,16 @@ async function init() {
   $('btn-pay').addEventListener('click', async () => {
     if (!ready) return;
     if (!wallet) {
-      setStatus('Get a wallet first (step 1).', 'warn');
+      setFaucetStatus('Get a wallet first (step 1).', 'warn');
       return;
     }
     const drops = xahToDrops(amountXah);
     if (drops <= 0n) {
-      setStatus('Enter a positive XAH amount.', 'err');
+      setFaucetStatus('Enter a positive XAH amount.', 'err');
       return;
     }
     if (floorPct(drops, 20) === 0n) {
-      setStatus('Amount is dust for this demo. Try 1 XAH or more.', 'warn');
+      setFaucetStatus('Amount is dust for this demo. Try 1 XAH or more.', 'warn');
       return;
     }
 

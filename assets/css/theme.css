@@ -384,6 +384,47 @@ input:focus {
   color: var(--accent);
 }
 
+.faucet-status:empty {
+  display: none;
+}
+
+.hook-notes {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+  flex: 1;
+  align-content: start;
+}
+
+.hook-note {
+  padding: var(--space-2);
+  border-radius: calc(var(--radius) - 2px);
+  border: 1px solid var(--edge);
+  background: rgba(5, 0, 24, 0.55);
+}
+
+.hook-note h3 {
+  margin: 0 0 0.35rem;
+  font-size: var(--text-sm);
+  color: var(--accent);
+}
+
+.hook-note p {
+  margin: 0;
+  font-size: var(--text-xs);
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.hook-note strong {
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+.hook-note code {
+  color: var(--good);
+}
+
 .river {
   display: grid;
   grid-template-rows: auto auto 1fr auto 1fr;
