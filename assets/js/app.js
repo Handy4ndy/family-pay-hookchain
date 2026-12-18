@@ -22,24 +22,28 @@ let wallet = null;
 let watcher = null;
 let amountXah = 5;
 let ready = false;
+let lastStatus = 'Waiting for a payment...';
+
+function syncResultsStatusLine() {
+  const el = $('results-status');
+  if (!el) return;
+  const expanded = $('btn-results')?.getAttribute('aria-expanded') === 'true';
+  const n = $('ticker-list')?.children.length || 0;
+  if (expanded) {
+    el.textContent = n === 0 ? 'No hops yet' : n === 1 ? '1 hop' : `${n} hops`;
+    return;
+  }
+  el.textContent = lastStatus || 'Waiting for a payment...';
+}
 
 function setStatus(msg, kind = '') {
   const el = $('status');
-  if (!el) return;
-  el.textContent = msg || '';
-  el.className = `status ${kind}`.trim();
-}
-
-function updateResultsCount() {
-  const list = $('ticker-list');
-  const countEl = $('results-count');
-  if (!countEl) return;
-  const n = list ? list.children.length : 0;
-  if (n === 0) {
-    countEl.textContent = 'Collapsed';
-    return;
+  if (el) {
+    el.textContent = msg || '';
+    el.className = `status ${kind}`.trim();
   }
-  countEl.textContent = n === 1 ? '1 hop' : `${n} hops`;
+  if (msg) lastStatus = msg;
+  syncResultsStatusLine();
 }
 
 function setResultsExpanded(open) {
@@ -50,7 +54,8 @@ function setResultsExpanded(open) {
   panel.classList.toggle('is-collapsed', !open);
   body.hidden = !open;
   btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  if (!open) updateResultsCount();
+  document.body.classList.toggle('results-open', open);
+  syncResultsStatusLine();
 }
 
 function clearTicks() {
@@ -61,8 +66,8 @@ function clearTicks() {
     empty.classList.remove('hidden');
     empty.textContent = 'First payment lands at the top. Later hops stack below.';
   }
-  updateResultsCount();
   setResultsExpanded(false);
+  syncResultsStatusLine();
 }
 
 function pushTick({ title, detail, href }) {
@@ -84,10 +89,7 @@ function pushTick({ title, detail, href }) {
   }
   /* Chronological: first hop at top, later hops below */
   list.appendChild(div);
-  updateResultsCount();
-  if (!$('results-body')?.hidden) {
-    list.scrollTop = list.scrollHeight;
-  }
+  syncResultsStatusLine();
 }
 
 function updatePreview() {
@@ -164,7 +166,7 @@ async function init() {
   resetFlow();
   setAmount(5);
   setResultsExpanded(false);
-  updateResultsCount();
+  syncResultsStatusLine();
 
   $('btn-results')?.addEventListener('click', () => {
     const open = $('btn-results').getAttribute('aria-expanded') !== 'true';

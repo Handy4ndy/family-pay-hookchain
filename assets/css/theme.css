@@ -524,15 +524,11 @@ input:focus {
   padding-bottom: var(--space-1);
 }
 
-.results-panel:not(.is-collapsed) {
-  max-height: calc(var(--ticker-h) + 2.5rem);
-}
-
 .results-toggle {
   appearance: none;
   width: 100%;
   display: grid;
-  grid-template-columns: 1fr auto auto;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--space-2);
   align-items: center;
   padding: var(--space-1) 0;
@@ -555,6 +551,14 @@ input:focus {
   font-size: var(--text-xs);
   font-weight: 500;
   color: var(--muted);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.results-panel.is-collapsed .results-toggle-meta {
+  color: var(--good);
 }
 
 .results-chevron {
@@ -594,10 +598,20 @@ input:focus {
 .ticker-list {
   display: grid;
   gap: var(--space-1);
-  max-height: var(--ticker-h);
-  overflow: auto;
+  max-height: none;
+  overflow: visible;
   flex: 1;
   align-content: start;
+}
+
+/* Expanded results grow with content. Page can scroll for review. */
+body.results-open {
+  overflow: auto;
+}
+
+body.results-open .wrap {
+  height: auto;
+  min-height: calc(100dvh - clamp(2rem, 5vh, 3rem));
 }
 
 .tick {
