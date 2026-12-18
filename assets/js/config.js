@@ -27,6 +27,6 @@ export function shortAddr(a) {
 }
 
 export function explorerUrl(cfg, hash) {
-  const base = cfg.explorerTx || 'https://test.xahauexplorer.com/explorer/';
+  const base = cfg.explorerTx || 'https://xahau-testnet.xrplwin.com/tx/';
   return `${base}${hash}`;
 }

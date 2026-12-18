@@ -263,7 +263,7 @@ async function main() {
   const publicCfg = {
     networkId: NETWORK_ID,
     wss: WSS,
-    explorerTx: 'https://test.xahauexplorer.com/explorer/',
+    explorerTx: 'https://xahau-testnet.xrplwin.com/tx/',
     faucet: FAUCET,
     ready: true,
     installedAt: new Date().toISOString(),

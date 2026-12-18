@@ -1,7 +1,7 @@
 {
   "networkId": 21338,
   "wss": "wss://xahau-test.net",
-  "explorerTx": "https://test.xahauexplorer.com/explorer/",
+  "explorerTx": "https://xahau-testnet.xrplwin.com/tx/",
   "faucet": "https://xahau-test.net/accounts",
   "ready": true,
   "installedAt": "2026-12-18T08:59:01.003Z",

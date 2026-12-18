@@ -84,7 +84,7 @@ function pushTick({ title, detail, href }) {
     a.href = href;
     a.target = '_blank';
     a.rel = 'noopener';
-    a.textContent = 'View on explorer';
+    a.textContent = 'View on XRPLWin';
     div.appendChild(a);
   }
   /* Chronological: first hop at top, later hops below */

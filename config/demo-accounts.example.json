@@ -1,7 +1,7 @@
 {
   "networkId": 21338,
   "wss": "wss://xahau-test.net",
-  "explorerTx": "https://test.xahauexplorer.com/explorer/",
+  "explorerTx": "https://xahau-testnet.xrplwin.com/tx/",
   "faucet": "https://xahau-test.net/accounts",
   "accounts": {
     "husband": { "address": "r...", "hookHash": "3FEB8A5523744CAC26D38184BBD22F3341123A175C05FA4A8F603DFA92D4364F", "role": "HusbandSplit" },
