@@ -22,29 +22,37 @@ let wallet = null;
 let watcher = null;
 let amountXah = 5;
 let ready = false;
-let lastStatus = 'Waiting for a payment...';
+let lastStatus = 'Ready for a payment';
 let faucetCooldownTimer = null;
 let faucetCooldownUntil = 0;
+
+function hopCountLabel() {
+  const n = $('ticker-list')?.children.length || 0;
+  if (n === 0) return 'No hops yet';
+  return n === 1 ? '1 hop' : `${n} hops`;
+}
 
 function syncResultsStatusLine() {
   const el = $('results-status');
   if (!el) return;
   const expanded = $('btn-results')?.getAttribute('aria-expanded') === 'true';
-  const n = $('ticker-list')?.children.length || 0;
   if (expanded) {
-    el.textContent = n === 0 ? 'No hops yet' : n === 1 ? '1 hop' : `${n} hops`;
+    el.textContent = hopCountLabel();
     return;
   }
-  el.textContent = lastStatus || 'Waiting for a payment...';
+  /* Collapsed: always show the latest live status */
+  el.textContent = lastStatus || 'Ready for a payment';
+  el.title = lastStatus || '';
 }
 
 function setStatus(msg, kind = '') {
+  const text = (msg || '').trim();
   const el = $('status');
   if (el) {
-    el.textContent = msg || '';
+    el.textContent = text;
     el.className = `status ${kind}`.trim();
   }
-  if (msg) lastStatus = msg;
+  if (text) lastStatus = text;
   syncResultsStatusLine();
 }
 
@@ -69,7 +77,6 @@ function clearTicks() {
     empty.textContent = 'First payment lands at the top. Later hops stack below.';
   }
   setResultsExpanded(false);
-  syncResultsStatusLine();
 }
 
 function pushTick({ title, detail, href }) {
@@ -91,6 +98,10 @@ function pushTick({ title, detail, href }) {
   }
   /* Chronological: first hop at top, later hops below */
   list.appendChild(div);
+  /* Collapsed bar follows each hop as it lands */
+  if (title) {
+    lastStatus = detail ? `${title}: ${detail}` : title;
+  }
   syncResultsStatusLine();
 }
 
