@@ -204,7 +204,7 @@ a {
   gap: var(--space-2);
   align-items: baseline;
   flex-wrap: wrap;
-  margin-bottom: var(--space-2);
+  margin-bottom: 0.35rem;
 }
 
 .river-head h2 {
@@ -386,10 +386,6 @@ input:focus {
 
 .faucet-status:empty {
   display: none;
-}
-
-.river-head {
-  margin-bottom: 0.35rem;
 }
 
 .river {
