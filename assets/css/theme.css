@@ -388,17 +388,22 @@ input:focus {
   display: none;
 }
 
+.river-head {
+  margin-bottom: 0.35rem;
+}
+
 .river {
   display: grid;
-  grid-template-rows: auto auto 1fr auto 1fr;
-  gap: var(--space-2);
+  grid-template-rows: auto auto auto auto auto;
+  gap: 0.45rem;
   min-height: 0;
   flex: 1;
+  align-content: start;
 }
 
 .flow-grid {
   display: grid;
-  gap: var(--space-2);
+  gap: 0.45rem;
   align-items: stretch;
   min-height: 0;
 }
@@ -418,12 +423,12 @@ input:focus {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-height: clamp(3.4rem, 9vh, 6.5rem);
+  min-height: 0;
 }
 
 .node {
   position: relative;
-  padding: var(--node-pad);
+  padding: clamp(0.45rem, 0.8vh + 0.3rem, 0.75rem) clamp(0.5rem, 0.8vw + 0.35rem, 0.85rem);
   border-radius: calc(var(--radius) - 2px);
   border: 1px solid var(--edge);
   background:
@@ -436,34 +441,34 @@ input:focus {
 
 .node h3 {
   margin: 0;
-  font-size: var(--text-sm);
+  font-size: clamp(0.78rem, 0.55vw + 0.62rem, 0.92rem);
+  line-height: 1.2;
 }
 
 .node .hint {
   display: none;
-  margin: 0.25rem 0 0;
-  font-size: var(--text-xs);
+  margin: 0.15rem 0 0;
+  font-size: clamp(0.62rem, 0.4vw + 0.52rem, 0.74rem);
   color: var(--muted);
-  line-height: 1.35;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .node .amt {
-  margin-top: 0.35rem;
+  margin-top: 0.25rem;
   font-weight: 700;
   color: var(--accent);
   font-variant-numeric: tabular-nums;
-  font-size: clamp(0.9rem, 1vw + 0.55rem, 1.2rem);
+  font-size: clamp(0.88rem, 0.85vw + 0.55rem, 1.1rem);
+  line-height: 1.15;
 }
 
 /* Roomier screens: show short node blurbs */
 @media (min-width: 860px) and (min-height: 700px) {
   .node .hint {
     display: block;
-  }
-
-  .flow-grid.three .node,
-  .flow-grid.stage .node {
-    min-height: clamp(4.5rem, 12vh, 8rem);
   }
 }
 
