@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How the Hookchain works - Family Pay</title>
+    <link rel="stylesheet" href="./assets/css/theme.css?v=25" />
+    <style>
+      .doc {
+        width: min(820px, calc(100% - 1.5rem));
+        margin: 0 auto;
+        padding: 1rem 0 2.5rem;
+      }
+      .doc h1 {
+        margin: 0 0 0.5rem;
+        font-size: clamp(1.3rem, 2vw, 1.8rem);
+      }
+      .doc h2 {
+        margin: 1.4rem 0 0.5rem;
+        font-size: 1.05rem;
+        color: var(--accent);
+      }
+      .doc p,
+      .doc li {
+        color: var(--muted);
+        line-height: 1.5;
+        font-size: 0.92rem;
+      }
+      .doc table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+        margin: 0.6rem 0 1rem;
+      }
+      .doc th,
+      .doc td {
+        border: 1px solid var(--edge);
+        padding: 0.45rem 0.55rem;
+        text-align: left;
+      }
+      .doc th {
+        color: var(--text);
+        background: rgba(5, 0, 24, 0.45);
+      }
+      .doc td {
+        color: var(--muted);
+      }
+      .doc pre {
+        overflow: auto;
+        padding: 0.75rem 0.9rem;
+        border-radius: 12px;
+        border: 1px solid var(--edge);
+        background: rgba(5, 0, 24, 0.72);
+        color: var(--good);
+        font-size: 0.78rem;
+        line-height: 1.45;
+      }
+      .doc .back {
+        display: inline-block;
+        margin-bottom: 0.75rem;
+        font-size: 0.85rem;
+      }
+      body {
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ribbon" role="status">
+      <strong>Experimental demo</strong>
+      <span>Xahau testnet only (21338). Not tax or payroll advice.</span>
+    </div>
+    <main class="doc">
+      <a class="back" href="./">Back to demo</a>
+      <h1>How the Hookchain works</h1>
+      <p>
+        Family Pay is a multi-account Xahau Hooks chain. A work payment lands on Husband,
+        then Hooks emit the tax, partner, and kids savings splits automatically.
+      </p>
+
+      <h2>The story</h2>
+      <ol>
+        <li>Tax takes 20% into an accountant account</li>
+        <li>Partner (Wife) receives 60%</li>
+        <li>You (Husband) keep about 20%</li>
+        <li>When Wife is paid from Husband, each child gets 20% of her receipt</li>
+        <li>Wife keeps about 60% of her receipt</li>
+        <li>Child accounts run AutoClaim for Balance Adjustment over time</li>
+      </ol>
+
+      <h2>Money path</h2>
+      <pre>Visitor --P--&gt; Husband (HusbandSplit)
+                 |-- floor(P * 20%) --&gt; Tax
+                 |-- floor(P * 60%) --&gt; Wife (WifeSplit)
+                 +-- remainder      stays with Husband
+
+Wife (only if payment Account == Husband)
+  |-- floor(W * 20%) --&gt; Child1 (AutoClaim)
+  |-- floor(W * 20%) --&gt; Child2 (AutoClaim)
+  +-- remainder      stays with Wife</pre>
+
+      <h2>Hooks</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Account</th>
+            <th>Hook</th>
+            <th>Role</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Husband</td>
+            <td>HusbandSplit</td>
+            <td>Emit Tax 20% + Wife 60%</td>
+          </tr>
+          <tr>
+            <td>Wife</td>
+            <td>WifeSplit</td>
+            <td>Husband-gated emit to Child1 + Child2 (20% each of W)</td>
+          </tr>
+          <tr>
+            <td>Tax</td>
+            <td>none</td>
+            <td>Passive receive</td>
+          </tr>
+          <tr>
+            <td>Child1 / Child2</td>
+            <td>AutoClaim</td>
+            <td>Cron Balance Adjustment</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        Dust payments that floor to 0 skips emits. Remainders stay with the emitter.
+        Integer floor math on drops.
+      </p>
+
+      <h2>Example (10 XAH)</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Hop</th>
+            <th>Amount</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Tax</td><td>2</td></tr>
+          <tr><td>Wife in</td><td>6</td></tr>
+          <tr><td>Husband keep</td><td>2</td></tr>
+          <tr><td>Child1</td><td>1.2</td></tr>
+          <tr><td>Child2</td><td>1.2</td></tr>
+          <tr><td>Wife keep</td><td>3.6</td></tr>
+        </tbody>
+      </table>
+
+      <h2>Source</h2>
+      <p>
+        <a href="https://github.com/Handy4ndy/family-pay-hookchain/blob/main/hooks/HusbandSplit/HusbandSplit.c">HusbandSplit.c</a>,
+        <a href="https://github.com/Handy4ndy/family-pay-hookchain/blob/main/hooks/WifeSplit/WifeSplit.c">WifeSplit.c</a>,
+        <a href="https://github.com/Handy4ndy/family-pay-hookchain/blob/main/hooks/AutoClaim/AutoClaim.c">AutoClaim.c</a>
+        on GitHub. Full write-up also in the
+        <a href="https://github.com/Handy4ndy/family-pay-hookchain#family-pay-hookchain">repo README</a>.
+      </p>
+      <p><a href="./disclaimer.html">Disclaimer</a></p>
+    </main>
+  </body>
+</html>

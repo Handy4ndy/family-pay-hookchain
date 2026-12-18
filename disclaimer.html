@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Disclaimer - Family Pay Hookchain</title>
+    <link rel="stylesheet" href="./assets/css/theme.css?v=25" />
+    <style>
+      .doc {
+        width: min(720px, calc(100% - 1.5rem));
+        margin: 0 auto;
+        padding: 1rem 0 2.5rem;
+      }
+      .doc h1 {
+        margin: 0 0 0.75rem;
+        font-size: clamp(1.3rem, 2vw, 1.7rem);
+      }
+      .doc p,
+      .doc li {
+        color: var(--muted);
+        line-height: 1.5;
+        font-size: 0.92rem;
+      }
+      .doc .back {
+        display: inline-block;
+        margin-bottom: 0.75rem;
+        font-size: 0.85rem;
+      }
+      body {
+        overflow: auto;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="ribbon" role="status">
+      <strong>Experimental demo</strong>
+      <span>Xahau testnet only (21338). Not tax or payroll advice.</span>
+    </div>
+    <main class="doc">
+      <a class="back" href="./">Back to demo</a>
+      <h1>Disclaimer</h1>
+      <p>
+        <strong style="color: var(--text)">Family Pay Hookchain is an experimental educational demo
+        for Xahau testnet only (NetworkID 21338).</strong>
+      </p>
+      <ul>
+        <li>Not a tax, payroll, custody, or accounting product</li>
+        <li>Not financial, legal, or tax advice</li>
+        <li>Hooks use integer floor math. Dust payments may skip emits</li>
+        <li>Do not install these Hooks on mainnet</li>
+        <li>Do not reuse ephemeral demo keys on mainnet or with real funds</li>
+        <li>Explorer links and faucet balances can fail. That is expected on a public testnet</li>
+      </ul>
+      <p>
+        <a href="./explain.html">How the Hookchain works</a>,
+        <a href="https://github.com/Handy4ndy/family-pay-hookchain">GitHub repo</a>
+      </p>
+    </main>
+  </body>
+</html>

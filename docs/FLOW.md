@@ -1,5 +1,7 @@
 # Money path
 
+See the main [README](../README.md) and [explain.html](../explain.html) for the full hookchain story.
+
 Visitor pays native XAH amount `P` to the **Husband** demo account.
 
 ```
