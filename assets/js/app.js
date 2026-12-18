@@ -5,7 +5,7 @@ import {
   shortAddr,
   xahToDrops,
 } from './config.js';
-import { faucetCreate, fundAddress } from './faucet.js';
+import { faucetCreate, fundAddress, parseFaucetWaitSeconds } from './faucet.js';
 import { resetFlow, setNode } from './flow.js';
 import { FlowWatcher } from './stream.js';
 import {
@@ -23,6 +23,8 @@ let watcher = null;
 let amountXah = 5;
 let ready = false;
 let lastStatus = 'Waiting for a payment...';
+let faucetCooldownTimer = null;
+let faucetCooldownUntil = 0;
 
 function syncResultsStatusLine() {
   const el = $('results-status');
@@ -110,17 +112,54 @@ function updatePreview() {
   $('dust-hint').classList.toggle('hidden', !dust);
 }
 
+function clearFaucetCooldown() {
+  if (faucetCooldownTimer) {
+    clearInterval(faucetCooldownTimer);
+    faucetCooldownTimer = null;
+  }
+  faucetCooldownUntil = 0;
+}
+
+function startFaucetCooldown(seconds) {
+  const secs = Math.max(1, Math.ceil(Number(seconds) || 0));
+  clearFaucetCooldown();
+  faucetCooldownUntil = Date.now() + secs * 1000;
+  const tick = () => {
+    const left = Math.max(0, Math.ceil((faucetCooldownUntil - Date.now()) / 1000));
+    const btn = $('btn-fund');
+    if (!btn) return;
+    if (left <= 0) {
+      clearFaucetCooldown();
+      syncWalletUi();
+      setStatus('Faucet cooldown finished. You can fund again.', 'ok');
+      return;
+    }
+    btn.disabled = true;
+    btn.textContent = `Faucet wait ${left}s`;
+    setStatus(`Faucet rate limit. Try again in ${left}s.`, 'warn');
+  };
+  tick();
+  faucetCooldownTimer = setInterval(tick, 250);
+}
+
 function syncWalletUi() {
+  const cooling = faucetCooldownUntil > Date.now();
   if (!wallet) {
     $('addr').textContent = 'No visitor wallet yet';
     $('balance').textContent = '-';
-    $('btn-fund').textContent = '1. Get wallet + fund';
+    if (!cooling) {
+      $('btn-fund').textContent = '1. Get wallet + fund';
+      $('btn-fund').disabled = false;
+    }
     $('btn-pay').disabled = true;
     return;
   }
   $('addr').textContent = wallet.classicAddress;
   $('seed').textContent = currentSeed();
-  $('btn-fund').textContent = 'Top up faucet';
+  if (!cooling) {
+    $('btn-fund').textContent = 'Top up faucet';
+    $('btn-fund').disabled = false;
+  }
   $('btn-pay').disabled = !ready;
 }
 
@@ -213,6 +252,7 @@ async function init() {
   });
 
   $('btn-fund').addEventListener('click', async () => {
+    if (faucetCooldownUntil > Date.now()) return;
     setStatus('Talking to testnet faucet...', 'warn');
     $('btn-fund').disabled = true;
     try {
@@ -229,13 +269,22 @@ async function init() {
         setTimeout(refreshBalance, ms);
       }
     } catch (e) {
-      setStatus(
-        `Faucet failed (${e.message}). Wait for the cooldown then retry.`,
-        'err'
-      );
+      const wait =
+        e.waitSeconds ||
+        parseFaucetWaitSeconds(e.message) ||
+        parseFaucetWaitSeconds(e.body?.error);
+      if (wait) {
+        startFaucetCooldown(wait);
+      } else {
+        setStatus(`Faucet failed (${e.message}).`, 'err');
+        syncWalletUi();
+      }
+      return;
     } finally {
-      $('btn-fund').disabled = false;
-      syncWalletUi();
+      if (!(faucetCooldownUntil > Date.now())) {
+        $('btn-fund').disabled = false;
+        syncWalletUi();
+      }
     }
   });
 
