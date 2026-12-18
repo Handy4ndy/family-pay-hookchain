@@ -30,6 +30,16 @@ function setStatus(msg, kind = '') {
   el.className = `status ${kind}`.trim();
 }
 
+function clearTicks() {
+  const list = $('ticker-list');
+  const empty = $('ticker-empty');
+  if (list) list.innerHTML = '';
+  if (empty) {
+    empty.classList.remove('hidden');
+    empty.textContent = 'First payment lands at the top. Later hops stack below.';
+  }
+}
+
 function pushTick({ title, detail, href }) {
   const list = $('ticker-list');
   const empty = $('ticker-empty');
@@ -47,7 +57,9 @@ function pushTick({ title, detail, href }) {
     a.textContent = 'View on explorer';
     div.appendChild(a);
   }
-  list.prepend(div);
+  /* Chronological: first hop at top, later hops below */
+  list.appendChild(div);
+  list.scrollTop = list.scrollHeight;
 }
 
 function updatePreview() {
@@ -220,6 +232,7 @@ async function init() {
     }
 
     resetFlow();
+    clearTicks();
     setNode('you', { amountText: `${dropsToXah(drops)} XAH`, state: 'active' });
     setStatus('Submitting payment...', 'warn');
     $('btn-pay').disabled = true;
