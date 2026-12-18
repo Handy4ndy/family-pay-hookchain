@@ -3,6 +3,40 @@ import { Wallet } from './xahau.js';
 const KEY = 'fph_visitor_seed';
 const KEY_ADDR = 'fph_visitor_addr';
 
+function storeGet(key) {
+  try {
+    return localStorage.getItem(key) || sessionStorage.getItem(key) || null;
+  } catch {
+    return null;
+  }
+}
+
+function storeSet(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch {
+    /* private mode / quota */
+  }
+  try {
+    sessionStorage.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+}
+
+function storeRemove(key) {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+  try {
+    sessionStorage.removeItem(key);
+  } catch {
+    /* ignore */
+  }
+}
+
 export function walletFromSecret(secret, classicAddress) {
   for (const algo of ['ecdsa-secp256k1', 'ed25519', undefined]) {
     try {
@@ -16,30 +50,34 @@ export function walletFromSecret(secret, classicAddress) {
 }
 
 export function loadWalletIfAny() {
-  const seed = sessionStorage.getItem(KEY);
+  const seed = storeGet(KEY);
   if (!seed) return null;
   try {
-    const addr = sessionStorage.getItem(KEY_ADDR) || undefined;
-    return walletFromSecret(seed, addr);
+    const addr = storeGet(KEY_ADDR) || undefined;
+    const w = walletFromSecret(seed, addr);
+    /* Migrate any session-only wallet into localStorage for return visits */
+    storeSet(KEY, seed);
+    if (addr || w.classicAddress) storeSet(KEY_ADDR, addr || w.classicAddress);
+    return w;
   } catch {
-    sessionStorage.removeItem(KEY);
-    sessionStorage.removeItem(KEY_ADDR);
+    storeRemove(KEY);
+    storeRemove(KEY_ADDR);
     return null;
   }
 }
 
 export function saveWalletSecret(secret, classicAddress) {
   const w = walletFromSecret(secret, classicAddress);
-  sessionStorage.setItem(KEY, secret);
-  if (classicAddress) sessionStorage.setItem(KEY_ADDR, classicAddress);
+  storeSet(KEY, secret);
+  storeSet(KEY_ADDR, classicAddress || w.classicAddress);
   return w;
 }
 
 export function clearWallet() {
-  sessionStorage.removeItem(KEY);
-  sessionStorage.removeItem(KEY_ADDR);
+  storeRemove(KEY);
+  storeRemove(KEY_ADDR);
 }
 
 export function currentSeed() {
-  return sessionStorage.getItem(KEY) || '';
+  return storeGet(KEY) || '';
 }
