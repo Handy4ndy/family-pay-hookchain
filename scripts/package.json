@@ -1,0 +1,8 @@
+{
+  "name": "family-pay-hookchain-scripts",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "xahau": "^4.1.1"
+  }
+}

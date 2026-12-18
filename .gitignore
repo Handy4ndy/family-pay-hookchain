@@ -1,0 +1,15 @@
+node_modules/
+package-lock.json
+scripts/node_modules/
+scripts/package-lock.json
+# Hookchain / visitor seeds must never live in this repo
+config/demo-accounts.local.json
+*.local.json
+*seed*
+*secret*
+.env
+.env.*
+*.raw.wasm
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,50 @@
+{
+  "networkId": 21338,
+  "wss": "wss://xahau-test.net",
+  "explorerTx": "https://test.xahauexplorer.com/explorer/",
+  "faucet": "https://xahau-test.net/accounts",
+  "ready": true,
+  "installedAt": "2026-12-18T08:59:01.003Z",
+  "accounts": {
+    "husband": {
+      "address": "rsEqxXLo1MWvKHhXUudRrJ8HDYZR7C7wnd",
+      "hookHash": "3FEB8A5523744CAC26D38184BBD22F3341123A175C05FA4A8F603DFA92D4364F",
+      "role": "HusbandSplit"
+    },
+    "wife": {
+      "address": "rB22tKo3aimaAoBQcrMpVwDaLwTsmrSVN1",
+      "hookHash": "63DACB2A8B85584421A1885D5203797E91C828F480E0E1E6D70EF97F32A1793A",
+      "role": "WifeSplit"
+    },
+    "tax": {
+      "address": "r9nDU2ijtHqnrJNmCL267dDZLTdZFNutgj",
+      "role": "Tax (passive)"
+    },
+    "child1": {
+      "address": "rhgAduDFx2Rfo7VopL3XUtMcoGeNXh63iR",
+      "hookHash": "D36C9CED3FA5B81FDBD7D50F5434D1252B92E38ED28A47F16663E143B250BD02",
+      "role": "AutoClaim"
+    },
+    "child2": {
+      "address": "rh2zv55KEZS8dt4yJLVLjPKdz7jaPWHC8F",
+      "hookHash": "D36C9CED3FA5B81FDBD7D50F5434D1252B92E38ED28A47F16663E143B250BD02",
+      "role": "AutoClaim"
+    }
+  },
+  "hooks": {
+    "HusbandSplit": {
+      "wasm": "hooks/HusbandSplit/HusbandSplit.wasm",
+      "hash": "3FEB8A5523744CAC26D38184BBD22F3341123A175C05FA4A8F603DFA92D4364F"
+    },
+    "WifeSplit": {
+      "wasm": "hooks/WifeSplit/WifeSplit.wasm",
+      "hash": "63DACB2A8B85584421A1885D5203797E91C828F480E0E1E6D70EF97F32A1793A"
+    },
+    "AutoClaim": {
+      "wasm": "hooks/AutoClaim/AutoClaim.wasm",
+      "hash": "D36C9CED3FA5B81FDBD7D50F5434D1252B92E38ED28A47F16663E143B250BD02"
+    }
+  },
+  "hookOnPayment": "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFBFFFFE",
+  "note": "Public addresses and hook hashes only. Private keys stay off this repository."
+}

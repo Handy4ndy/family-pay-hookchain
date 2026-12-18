@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Family Pay Hookchain - Xahau Testnet Demo</title>
+    <meta
+      name="description"
+      content="Experimental Xahau Hooks demo. Pay an invoice and watch tax, partner, and kids savings split live on testnet."
+    />
+    <link rel="stylesheet" href="./assets/css/theme.css" />
+  </head>
+  <body>
+    <div class="ribbon" role="status">
+      <strong>Experimental demo</strong>
+      <span>Xahau testnet only (NetworkID 21338). Not tax, payroll, or financial advice. Do not use mainnet keys.</span>
+    </div>
+
+    <div id="burst" class="burst" aria-hidden="true"></div>
+
+    <main class="wrap">
+      <header class="hero">
+        <div class="badge-row">
+          <span class="badge" id="net-badge">Connecting...</span>
+          <span class="badge">Hooks emit chain</span>
+          <span class="badge">AutoClaim kids</span>
+        </div>
+        <h1>Family Pay Hookchain</h1>
+        <p>
+          Get paid for work. Tax takes 20%. Partner takes 60%. You keep 20%.
+          When she is paid from your account, each kid savings account gets 20% of her cut
+          and AutoClaim can accrue Balance Adjustment over time.
+        </p>
+      </header>
+
+      <div id="not-ready" class="not-ready hidden">
+        Public demo addresses are not loaded yet (<code>config/demo-accounts.json</code>
+        needs <code>ready: true</code>). The hookchain is maintainer-installed on testnet.
+        This page never funds or installs those accounts. Visitors only faucet their own wallet.
+      </div>
+
+      <div class="layout">
+        <section class="panel play" aria-label="Play">
+          <h2>Play on testnet</h2>
+          <p class="meta">
+            The family hookchain is already live on testnet. You only mint and fund
+            <strong>your</strong> visitor wallet, then pay the invoice.
+          </p>
+          <div id="play-controls" class="stack">
+            <div class="meta">
+              Your visitor wallet<br />
+              <code id="addr">-</code><br />
+              Balance: <code id="balance">-</code>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" id="btn-new">Clear wallet</button>
+              <button type="button" class="btn" id="btn-fund">Fund faucet</button>
+              <button type="button" class="btn ghost" id="btn-seed">Show seed</button>
+            </div>
+            <div id="seed-wrap" class="seed-box hidden">
+              Testnet toy key only. Never reuse on mainnet.<br />
+              <span id="seed"></span>
+            </div>
+
+            <label>
+              Invoice amount (XAH)
+              <input id="amount" type="number" min="0.000001" step="0.1" value="5" />
+            </label>
+            <div class="chips" role="group" aria-label="Presets">
+              <button type="button" class="chip" data-amt="1">1</button>
+              <button type="button" class="chip active" data-amt="5">5</button>
+              <button type="button" class="chip" data-amt="10">10</button>
+            </div>
+
+            <div class="preview" aria-label="Expected split">
+              <div class="cell"><span>Tax 20%</span><strong id="prev-tax">-</strong></div>
+              <div class="cell"><span>Wife 60%</span><strong id="prev-wife">-</strong></div>
+              <div class="cell"><span>You keep</span><strong id="prev-keep">-</strong></div>
+              <div class="cell"><span>Kids (each 20% of wife)</span><strong id="prev-kids">-</strong></div>
+              <div class="cell span-all"><span>Wife keeps</span><strong id="prev-wife-keep">-</strong></div>
+            </div>
+            <p id="dust-hint" class="meta hidden">This amount is dust for the Hooks (a share floors to 0). Bump it up.</p>
+
+            <p class="meta">Paying demo Husband <code id="demo-husband">-</code></p>
+            <button type="button" class="btn primary" id="btn-pay">Pay invoice</button>
+            <p class="meta">Faucet has a cooldown. One Fund is enough for a few demo payments.</p>
+            <div id="status" class="status"></div>
+          </div>
+        </section>
+
+        <section class="panel" aria-label="Money River">
+          <h2>Money River</h2>
+          <p class="meta" style="margin-bottom: 0.75rem">
+            Nodes light up as matching Payments land on the live wss stream.
+          </p>
+          <div class="river">
+            <div class="edge-hint" id="edge-you-husband"><i></i></div>
+            <div class="flow-grid">
+              <article class="node pending span-all" id="node-you">
+                <h3>You (visitor)</h3>
+                <p>Generate a wallet, faucet fund, send the invoice payment.</p>
+                <div class="amt">-</div>
+              </article>
+            </div>
+            <div class="edge-hint" id="edge-husband-tax"><i></i></div>
+            <div class="flow-grid">
+              <article class="node pending span-all" id="node-husband">
+                <h3>Husband / HusbandSplit</h3>
+                <p>Receives P. Emits tax 20% and wife 60%. Keeps the rest.</p>
+                <div class="amt">-</div>
+              </article>
+              <article class="node pending" id="node-tax">
+                <h3>Tax</h3>
+                <p>Accountant account. Passive receive.</p>
+                <div class="amt">-</div>
+              </article>
+              <article class="node pending" id="node-wife">
+                <h3>Wife / WifeSplit</h3>
+                <p>Only cascades when payment is from Husband.</p>
+                <div class="amt">-</div>
+              </article>
+              <article class="node pending" id="node-keep">
+                <h3>Husband keep</h3>
+                <p>About 20% of P stays here.</p>
+                <div class="amt">-</div>
+              </article>
+            </div>
+            <div class="edge-hint" id="edge-wife-kids"><i></i></div>
+            <div class="flow-grid">
+              <article class="node pending" id="node-child1">
+                <h3>Child 1 / AutoClaim</h3>
+                <p>20% of wife receipt. Cron Balance Adjustment later.</p>
+                <div class="amt">-</div>
+              </article>
+              <article class="node pending" id="node-child2">
+                <h3>Child 2 / AutoClaim</h3>
+                <p>20% of wife receipt. Same savings story.</p>
+                <div class="amt">-</div>
+              </article>
+              <article class="node pending" id="node-wifeKeep">
+                <h3>Wife keep</h3>
+                <p>About 60% of her cut stays with her.</p>
+                <div class="amt">-</div>
+              </article>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <section class="panel ticker" aria-label="Live events">
+        <h2>Live events</h2>
+        <p id="ticker-empty" class="meta">Pay an invoice to fill this feed.</p>
+        <div id="ticker-list" class="ticker-list"></div>
+      </section>
+
+      <footer class="footer">
+        <div>
+          Hook sources:
+          <a href="./hooks/HusbandSplit/">HusbandSplit</a>,
+          <a href="./hooks/WifeSplit/">WifeSplit</a>,
+          <a href="./hooks/AutoClaim/">AutoClaim</a>
+        </div>
+        <div>
+          <a href="./docs/DISCLAIMER.md">Disclaimer</a>,
+          <a href="./docs/FLOW.md">Flow</a>,
+          <a href="./README.md">README</a>
+        </div>
+        <div>Built as a fun Xahau Hooks teaching demo. Testnet balances are worthless on purpose.</div>
+      </footer>
+    </main>
+
+    <script type="module" src="./assets/js/app.js"></script>
+  </body>
+</html>
