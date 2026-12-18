@@ -1,18 +1,25 @@
 :root {
+  /* xahaudao dark soft-glass */
+  --ink: #050018;
   --void: #0a0130;
   --bg: #0e0143;
+  --navy-deep: #1a0e4c;
+  --navy-mid: #2b1f5a;
   --text: #fffff6;
   --muted: #bcb8ca;
   --accent: #ffd800;
+  --lemon: #fffd57;
   --on-accent: #0e0143;
   --electric: #0084ff;
+  --electric-bright: #389fff;
   --good: #99ff9f;
   --good-solid: #16a34a;
   --danger: #ff9b9b;
   --warn: #d97706;
-  --glass: rgba(14, 1, 67, 0.62);
-  --glass-strong: rgba(14, 1, 67, 0.88);
-  --glass-soft: rgba(255, 255, 255, 0.035);
+  --bad: #dc2626;
+  --glass: rgba(14, 1, 67, 0.55);
+  --glass-strong: rgba(10, 1, 48, 0.92);
+  --glass-soft: rgba(255, 255, 255, 0.04);
   --edge: rgba(255, 255, 255, 0.1);
   --edge-bright: rgba(255, 255, 255, 0.18);
   --ring: rgba(255, 216, 0, 0.28);
@@ -53,10 +60,13 @@ body {
   margin: 0;
   font-family: var(--font);
   color: var(--text);
-  background:
-    radial-gradient(50vw 40vh at 8% -10%, var(--electric-soft), transparent 55%),
-    radial-gradient(42vw 36vh at 92% 0%, var(--yellow-soft), transparent 50%),
-    linear-gradient(180deg, var(--void), var(--bg) 45%, #1a0e4c);
+  background-color: var(--ink);
+  background-image:
+    radial-gradient(55vw 42vh at 12% -8%, rgba(0, 132, 255, 0.14), transparent 58%),
+    radial-gradient(48vw 38vh at 88% 4%, rgba(255, 216, 0, 0.1), transparent 55%),
+    radial-gradient(70vw 50vh at 50% 110%, rgba(14, 1, 67, 0.9), transparent 60%),
+    linear-gradient(165deg, var(--ink) 0%, var(--void) 38%, #070122 72%, var(--bg) 100%);
+  background-attachment: fixed;
   overflow: hidden;
 }
 
@@ -71,9 +81,10 @@ a {
   justify-content: center;
   flex-wrap: wrap;
   padding: clamp(0.35rem, 0.8vh, 0.65rem) clamp(0.75rem, 2vw, 1.25rem);
-  background: var(--glass-strong);
+  background: linear-gradient(180deg, rgba(10, 1, 48, 0.96), rgba(14, 1, 67, 0.9));
   border-bottom: 1px solid var(--ring);
-  backdrop-filter: blur(12px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+  backdrop-filter: blur(16px);
   font-size: var(--text-xs);
   color: var(--accent);
   text-align: center;
@@ -163,12 +174,17 @@ a {
 }
 
 .panel {
-  background: var(--glass);
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.045), transparent 42%),
+    linear-gradient(180deg, rgba(26, 14, 76, 0.45), rgba(10, 1, 48, 0.72));
   border: 1px solid var(--edge);
   border-radius: var(--radius);
   padding: var(--space-3);
-  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.24);
-  backdrop-filter: blur(12px);
+  box-shadow:
+    0 0 0 1px rgba(255, 216, 0, 0.04),
+    0 14px 40px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px) saturate(1.15);
   min-height: 0;
   display: flex;
   flex-direction: column;
@@ -233,7 +249,7 @@ input[type="text"] {
   padding: var(--btn-pad-y) 0.7rem;
   border-radius: calc(var(--radius) - 2px);
   border: 1px solid var(--edge);
-  background: rgba(10, 1, 48, 0.55);
+  background: rgba(5, 0, 24, 0.75);
   color: var(--text);
   font: inherit;
   font-size: var(--text-sm);
@@ -292,10 +308,11 @@ input:focus {
 }
 
 .btn.primary {
-  background: var(--accent);
+  background: linear-gradient(180deg, var(--lemon), var(--accent));
   color: var(--on-accent);
   border-color: var(--accent);
   font-weight: 700;
+  box-shadow: 0 0 0 1px rgba(255, 216, 0, 0.2), 0 8px 22px rgba(255, 216, 0, 0.18);
 }
 
 .btn.primary:disabled {
@@ -335,7 +352,7 @@ input:focus {
   padding: var(--space-1) 0.45rem;
   border-radius: 10px;
   border: 1px solid var(--edge);
-  background: rgba(0, 0, 0, 0.15);
+  background: rgba(5, 0, 24, 0.55);
   min-width: 0;
 }
 
@@ -406,8 +423,11 @@ input:focus {
   padding: var(--node-pad);
   border-radius: calc(var(--radius) - 2px);
   border: 1px solid var(--edge);
-  background: rgba(10, 1, 48, 0.45);
-  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+  background:
+    linear-gradient(145deg, rgba(255, 255, 255, 0.04), transparent 50%),
+    rgba(5, 0, 24, 0.72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
   min-width: 0;
 }
 
@@ -449,13 +469,19 @@ input:focus {
 }
 
 .node.active {
-  border-color: var(--electric);
-  box-shadow: 0 0 0 1px var(--electric-soft), 0 0 22px var(--electric-soft);
+  border-color: var(--electric-bright);
+  background:
+    linear-gradient(145deg, rgba(0, 132, 255, 0.14), transparent 55%),
+    rgba(5, 0, 24, 0.78);
+  box-shadow: 0 0 0 1px var(--electric-soft), 0 0 28px rgba(0, 132, 255, 0.28);
 }
 
 .node.done {
   border-color: rgba(153, 255, 159, 0.55);
-  box-shadow: 0 0 0 1px rgba(153, 255, 159, 0.18);
+  background:
+    linear-gradient(145deg, rgba(153, 255, 159, 0.1), transparent 55%),
+    rgba(5, 0, 24, 0.78);
+  box-shadow: 0 0 0 1px rgba(153, 255, 159, 0.18), 0 0 22px rgba(22, 163, 74, 0.16);
 }
 
 .node.done::after {
@@ -520,7 +546,7 @@ input:focus {
   padding: var(--space-1) var(--space-2);
   border-radius: 10px;
   border: 1px solid var(--edge);
-  background: rgba(0, 0, 0, 0.18);
+  background: rgba(5, 0, 24, 0.62);
   animation: slide-in 0.3s ease;
 }
 
