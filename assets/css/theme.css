@@ -748,9 +748,6 @@ body.results-open .wrap {
     grid-template-rows: auto;
   }
 
-  .ticker-list {
-    max-height: 8rem;
-  }
 }
 
 /* Short landscape / short laptop: keep one screen, tighten a bit */
