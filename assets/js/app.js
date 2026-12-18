@@ -53,11 +53,8 @@ function setStatus(msg, kind = '') {
 }
 
 function setFaucetStatus(msg, kind = '') {
-  const el = $('faucet-status');
-  if (!el) return;
-  const text = (msg || '').trim();
-  el.textContent = text;
-  el.className = `status faucet-status ${kind}`.trim();
+  /* Faucet / setup notices ride the Results status line */
+  setStatus(msg, kind);
 }
 
 function setResultsExpanded(open) {
@@ -163,7 +160,7 @@ function syncWalletUi() {
     $('addr').textContent = 'No visitor wallet yet';
     $('balance').textContent = '-';
     if (!cooling) {
-      $('btn-fund').textContent = '1. Get wallet + fund';
+      $('btn-fund').textContent = 'Get wallet + fund';
       $('btn-fund').disabled = false;
     }
     $('btn-pay').disabled = true;
@@ -211,11 +208,6 @@ async function init() {
   $('not-ready').classList.toggle('hidden', ready);
   $('play-controls').classList.toggle('hidden', !ready);
 
-  if (cfg.accounts?.husband?.address) {
-    $('demo-husband').textContent = shortAddr(cfg.accounts.husband.address);
-    $('demo-husband').title = cfg.accounts.husband.address;
-  }
-
   wallet = loadWalletIfAny();
   syncWalletUi();
   resetFlow();
@@ -244,15 +236,10 @@ async function init() {
         : 'Connected to xahau-test.net. Tap Get wallet + fund to start.',
       'ok'
     );
-    setFaucetStatus(
-      wallet ? 'Faucet wallet ready. Top up if you need more XAH.' : 'Tap Get wallet + fund to mint a testnet wallet.',
-      'ok'
-    );
     if (wallet) await refreshBalance();
   } catch (e) {
     $('net-badge').textContent = 'Offline';
     setStatus(`Could not connect to ${cfg.wss}: ${e.message}`, 'err');
-    setFaucetStatus(`Could not connect to ${cfg.wss}: ${e.message}`, 'err');
   }
 
   $('btn-new').addEventListener('click', async () => {
@@ -260,12 +247,12 @@ async function init() {
     wallet = null;
     $('seed-wrap').classList.add('hidden');
     syncWalletUi();
-    setFaucetStatus('Wallet cleared. Tap Get wallet + fund for a fresh faucet account.', 'ok');
+    setStatus('Wallet cleared. Tap Get wallet + fund for a fresh faucet account.', 'ok');
   });
 
   $('btn-seed').addEventListener('click', () => {
     if (!wallet) {
-      setFaucetStatus('Get a wallet first.', 'warn');
+      setStatus('Get a wallet first.', 'warn');
       return;
     }
     $('seed-wrap').classList.toggle('hidden');
@@ -325,16 +312,16 @@ async function init() {
   $('btn-pay').addEventListener('click', async () => {
     if (!ready) return;
     if (!wallet) {
-      setFaucetStatus('Get a wallet first (step 1).', 'warn');
+      setStatus('Get a wallet first.', 'warn');
       return;
     }
     const drops = xahToDrops(amountXah);
     if (drops <= 0n) {
-      setFaucetStatus('Enter a positive XAH amount.', 'err');
+      setStatus('Enter a positive XAH amount.', 'err');
       return;
     }
     if (floorPct(drops, 20) === 0n) {
-      setFaucetStatus('Amount is dust for this demo. Try 1 XAH or more.', 'warn');
+      setStatus('Amount is dust for this demo. Try 1 XAH or more.', 'warn');
       return;
     }
 

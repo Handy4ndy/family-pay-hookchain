@@ -8,7 +8,7 @@
       name="description"
       content="Experimental Xahau Hooks demo. Pay an invoice and watch tax, partner, and kids savings split live on testnet."
     />
-    <link rel="stylesheet" href="./assets/css/theme.css?v=23" />
+    <link rel="stylesheet" href="./assets/css/theme.css?v=24" />
   </head>
   <body>
     <div class="ribbon" role="status">
@@ -34,15 +34,15 @@
       </div>
 
       <div class="layout">
-        <section class="panel play" aria-label="Play">
-          <h2>1. Visitor wallet &nbsp; 2. Pay</h2>
+        <section class="panel play" aria-label="Setup and pay">
+          <h2>Setup / Pay</h2>
           <div id="play-controls" class="stack">
             <div class="meta wallet-line">
               <span id="addr">No visitor wallet yet</span>
               <span>Bal <code id="balance">-</code></span>
             </div>
             <div class="btn-row">
-              <button type="button" class="btn primary" id="btn-fund">1. Get wallet + fund</button>
+              <button type="button" class="btn primary" id="btn-fund">Get wallet + fund</button>
               <button type="button" class="btn ghost" id="btn-new">Clear</button>
               <button type="button" class="btn ghost" id="btn-seed">Seed</button>
             </div>
@@ -61,7 +61,7 @@
                 <button type="button" class="chip active" data-amt="5">5</button>
                 <button type="button" class="chip" data-amt="10">10</button>
               </div>
-              <button type="button" class="btn primary" id="btn-pay" disabled>2. Pay invoice</button>
+              <button type="button" class="btn primary" id="btn-pay" disabled>Pay invoice</button>
             </div>
 
             <div class="preview" aria-label="Expected split">
@@ -72,8 +72,6 @@
               <div class="cell"><span>Wife keep</span><strong id="prev-wife-keep">-</strong></div>
             </div>
             <p id="dust-hint" class="meta hidden">Dust amount. Bump it up.</p>
-            <p class="meta">To Husband <code id="demo-husband">-</code></p>
-            <div id="faucet-status" class="status faucet-status"></div>
           </div>
         </section>
 
