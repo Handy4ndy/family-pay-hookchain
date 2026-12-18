@@ -136,9 +136,19 @@
         </section>
       </div>
 
-      <section class="panel results-panel" aria-label="Live results">
-        <div class="ticker compact" id="results">
-          <h3 class="ticker-title">Results</h3>
+      <section class="panel results-panel is-collapsed" id="results-panel" aria-label="Live results">
+        <button
+          type="button"
+          class="results-toggle"
+          id="btn-results"
+          aria-expanded="false"
+          aria-controls="results-body"
+        >
+          <span class="results-toggle-label">Results</span>
+          <span class="results-toggle-meta" id="results-count">Collapsed</span>
+          <span class="results-chevron" aria-hidden="true"></span>
+        </button>
+        <div class="ticker compact results-body" id="results-body" hidden>
           <p id="ticker-empty" class="meta">First payment lands at the top. Later hops stack below.</p>
           <div id="ticker-list" class="ticker-list"></div>
         </div>

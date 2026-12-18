@@ -30,6 +30,29 @@ function setStatus(msg, kind = '') {
   el.className = `status ${kind}`.trim();
 }
 
+function updateResultsCount() {
+  const list = $('ticker-list');
+  const countEl = $('results-count');
+  if (!countEl) return;
+  const n = list ? list.children.length : 0;
+  if (n === 0) {
+    countEl.textContent = 'Collapsed';
+    return;
+  }
+  countEl.textContent = n === 1 ? '1 hop' : `${n} hops`;
+}
+
+function setResultsExpanded(open) {
+  const panel = $('results-panel');
+  const body = $('results-body');
+  const btn = $('btn-results');
+  if (!panel || !body || !btn) return;
+  panel.classList.toggle('is-collapsed', !open);
+  body.hidden = !open;
+  btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  if (!open) updateResultsCount();
+}
+
 function clearTicks() {
   const list = $('ticker-list');
   const empty = $('ticker-empty');
@@ -38,6 +61,8 @@ function clearTicks() {
     empty.classList.remove('hidden');
     empty.textContent = 'First payment lands at the top. Later hops stack below.';
   }
+  updateResultsCount();
+  setResultsExpanded(false);
 }
 
 function pushTick({ title, detail, href }) {
@@ -59,7 +84,10 @@ function pushTick({ title, detail, href }) {
   }
   /* Chronological: first hop at top, later hops below */
   list.appendChild(div);
-  list.scrollTop = list.scrollHeight;
+  updateResultsCount();
+  if (!$('results-body')?.hidden) {
+    list.scrollTop = list.scrollHeight;
+  }
 }
 
 function updatePreview() {
@@ -135,6 +163,13 @@ async function init() {
   syncWalletUi();
   resetFlow();
   setAmount(5);
+  setResultsExpanded(false);
+  updateResultsCount();
+
+  $('btn-results')?.addEventListener('click', () => {
+    const open = $('btn-results').getAttribute('aria-expanded') !== 'true';
+    setResultsExpanded(open);
+  });
 
   watcher = new FlowWatcher({
     cfg,
