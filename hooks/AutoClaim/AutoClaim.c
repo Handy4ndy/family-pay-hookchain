@@ -1,15 +1,13 @@
 /**************************************************************
- * Blackjack AutoClaim Hook (slot 2)
+ * AutoClaim Hook (ACH)
  * Author: @Handy_4ndy
  *
- * Library package: HandyHooks/AutoClaim/ (same source + README).
+ * Family Pay Hookchain: child savings accounts (experimental testnet).
+ * Upstream package: HandyHooks/AutoClaim/
  *
- * Cron-only: claim Xahau Balance Adjustment (~4% APR) into the
- * dealer pot, then re-arm CronSet. Hardened for coexistence with
- * Table's frequent deal Cron (CRONKIND gate + debounce).
- *
- * Install HookParameter BJNS = shared BlackjackPages namespace (32 bytes)
- * so CRONKIND can be read/written via state_foreign.
+ * Cron-only: claim Xahau Balance Adjustment (about 4% APR) into this
+ * account, then re-arm CronSet. Optional BJNS param supports coexistence
+ * with other Cron Hooks via CRONKIND gate + debounce.
  *
  * Adapted from Ekiserrepe/cron-claimreward-xahau claimReward.c
  * (public hash 805351CE... is Cron-fire-always; do not install raw).

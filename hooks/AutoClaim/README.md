@@ -6,11 +6,9 @@ Vendored into **Family Pay Hookchain** for the two child savings accounts on the
 
 **AutoClaim** automatically claims the Xahau network **Balance Adjustment** (about 4% APR / about 0.34% per month) into the hook account, then re-arms a `CronSet` so claims keep running without manual action.
 
-It is safe to install **alongside other Cron Hooks** on the same account (for example a game dealer that fires Cron every few seconds). Xahau allows **one Cron object per account**. Deal CronSets replace this park. Blackjack Table idle re-parks AutoClaim and sets shared-state `CRONKIND`. Install HookParameter **`BJNS`** (32-byte shared Blackjack namespace) so AutoClaim can read/write `CRONKIND` and cheap-skip deal Crons.
+It is safe to install **alongside other Cron Hooks** on the same account. Xahau allows **one Cron object per account**. Optional HookParameter **`BJNS`** (32-byte foreign namespace) lets AutoClaim read/write shared `CRONKIND` and cheap-skip foreign deal Crons when present.
 
 Adapted from [Ekiserrepe/cron-claimreward-xahau](https://github.com/Ekiserrepe/cron-claimreward-xahau). The public hash `805351CE...` emits `ClaimReward` on **every** Cron. Do **not** install that raw wasm on an account that already has frequent Cron.
-
-Also shipped as **Blackjack dealer slot 2** under `HandyHooks/Blackjack/` (`AutoClaim.c`).
 
 ## Hook hash (testnet build)
 
