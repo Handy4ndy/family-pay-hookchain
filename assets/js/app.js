@@ -123,17 +123,6 @@ function updatePreview() {
   $('prev-kids').textContent = `${dropsToXah(kid)}`;
   $('prev-wife-keep').textContent = `${dropsToXah(wifeKeep)}`;
 
-  const setNote = (id, text) => {
-    const el = $(id);
-    if (el) el.textContent = text;
-  };
-  setNote('note-tax', `${dropsToXah(tax)} XAH`);
-  setNote('note-wife', `${dropsToXah(wife)} XAH`);
-  setNote('note-keep', `${dropsToXah(keep)} XAH`);
-  setNote('note-wife-in', `${dropsToXah(wife)} XAH`);
-  setNote('note-kid', `${dropsToXah(kid)} XAH`);
-  setNote('note-wife-keep', `${dropsToXah(wifeKeep)} XAH`);
-
   const dust = tax === 0n || wife === 0n || kid === 0n;
   $('dust-hint').classList.toggle('hidden', !dust);
 }
