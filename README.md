@@ -32,9 +32,9 @@ Visitors only:
 
 1. Mint a testnet wallet via faucet
 2. Pay the demo Husband invoice
-3. Watch the Money River light up from the live wss stream
+3. Watch the Payment Flow light up from the live wss stream
 
-Theme tokens follow the xahaudao.com palette (navy / gold / electric) with a custom **Money River** layout.
+Theme tokens follow the xahaudao.com palette (navy / gold / electric) with a custom **Payment Flow** layout.
 
 ## Repo layout
 

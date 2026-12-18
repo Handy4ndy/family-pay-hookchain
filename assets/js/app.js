@@ -259,7 +259,7 @@ async function init() {
           detail: `Submitted ${dropsToXah(drops)} XAH to Husband`,
           href: hash ? `${cfg.explorerTx}${hash}` : null,
         });
-        setStatus('Payment submitted. Watching the river...', 'ok');
+        setStatus('Payment submitted. Watching the payment flow...', 'ok');
       }
       await refreshBalance();
     } catch (e) {

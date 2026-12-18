@@ -20,4 +20,4 @@ If any required emit amount floors to 0 drops, that account skips its emits and 
 
 ## Live UI
 
-The Pages demo watches `wss://xahau-test.net` for Payments matching those accounts and amounts, then lights each node in the Money River.
+The Pages demo watches `wss://xahau-test.net` for Payments matching those accounts and amounts, then lights each node in the Payment Flow.

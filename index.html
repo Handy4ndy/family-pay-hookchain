@@ -74,18 +74,12 @@
             <p id="dust-hint" class="meta hidden">Dust amount. Bump it up.</p>
             <p class="meta">To Husband <code id="demo-husband">-</code></p>
             <div id="status" class="status"></div>
-
-            <div class="ticker compact" aria-label="Live results">
-              <h3 class="ticker-title">Results</h3>
-              <p id="ticker-empty" class="meta">First payment lands at the top. Later hops stack below.</p>
-              <div id="ticker-list" class="ticker-list"></div>
-            </div>
           </div>
         </section>
 
-        <section class="panel river-panel" aria-label="Money River">
+        <section class="panel river-panel" aria-label="Payment Flow">
           <div class="river-head">
-            <h2>Money River</h2>
+            <h2>Payment Flow</h2>
             <p class="meta">Live hops from wss://xahau-test.net</p>
           </div>
           <div class="river">
@@ -141,6 +135,14 @@
           </div>
         </section>
       </div>
+
+      <section class="panel results-panel" aria-label="Live results">
+        <div class="ticker compact" id="results">
+          <h3 class="ticker-title">Results</h3>
+          <p id="ticker-empty" class="meta">First payment lands at the top. Later hops stack below.</p>
+          <div id="ticker-list" class="ticker-list"></div>
+        </div>
+      </section>
 
       <footer class="footer">
         <a href="./hooks/HusbandSplit/">HusbandSplit</a>,
