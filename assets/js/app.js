@@ -101,7 +101,7 @@ function updatePreview() {
   $('prev-tax').textContent = `${dropsToXah(tax)}`;
   $('prev-wife').textContent = `${dropsToXah(wife)}`;
   $('prev-keep').textContent = `${dropsToXah(keep)}`;
-  $('prev-kids').textContent = `${dropsToXah(kid)} each`;
+  $('prev-kids').textContent = `${dropsToXah(kid)}`;
   $('prev-wife-keep').textContent = `${dropsToXah(wifeKeep)}`;
 
   const dust = tax === 0n || wife === 0n || kid === 0n;
